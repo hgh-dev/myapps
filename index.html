@@ -24,29 +24,29 @@
     <style>
         :root {
             color-scheme: light;
-            --page: #f7f8fa;
+            --page: #f8f6f2;
             --panel: #fff;
-            --ink: #172236;
-            --muted: #56637a;
-            --line: #dce2eb;
-            --soft: #edf1f6;
-            --accent: #244ebe;
-            --accent-soft: #e6eeff;
-            --accent-ink: #2148ae;
+            --ink: #24201e;
+            --muted: #625a54;
+            --line: #e6dfd7;
+            --soft: #f2ede7;
+            --accent: #a13b29;
+            --accent-soft: #f9e6df;
+            --accent-ink: #913221;
             font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
         [data-theme="dark"] {
             color-scheme: dark;
-            --page: #11151c;
-            --panel: #171d27;
-            --ink: #edf1f9;
-            --muted: #aab7cb;
-            --line: #2c3748;
-            --soft: #222c3b;
-            --accent: #91afff;
-            --accent-soft: #253858;
-            --accent-ink: #bdcfff;
+            --page: #1a1716;
+            --panel: #231f1d;
+            --ink: #f7eee6;
+            --muted: #c4b6ac;
+            --line: #3d342e;
+            --soft: #302822;
+            --accent: #ffa48b;
+            --accent-soft: #492b23;
+            --accent-ink: #ffc4b3;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -57,17 +57,17 @@
         a { color: inherit; text-decoration: none; }
         :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-        .shell { width: min(1100px, 100% - 64px); margin-inline: auto; }
-        .masthead { background: var(--panel); border-bottom: 1px solid var(--line); }
-        .topbar { display: flex; justify-content: space-between; align-items: center; min-height: 62px; }
-        .brand { display: flex; align-items: center; gap: 10px; font-size: .9rem; font-weight: 750; }
+        .shell { width: min(1240px, 100% - 80px); margin-inline: auto; }
+        .masthead { border-bottom: 1px solid var(--line); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; min-height: 68px; }
+        .brand { display: flex; align-items: center; gap: 11px; font-size: 1rem; font-weight: 780; letter-spacing: -.025em; }
         .brand-icon {
             display: grid;
             place-items: center;
-            width: 30px;
-            height: 30px;
-            border-radius: 7px;
-            background: #244ebe;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #a13b29;
             color: #fff;
             font-size: .72rem;
             letter-spacing: -.025em;
@@ -84,29 +84,71 @@
             border: 1px solid transparent;
             border-radius: 8px;
         }
-        .theme-btn { border-color: var(--line); }
+        .theme-btn { border-color: var(--line); background: var(--panel); border-radius: 50%; }
         .theme-btn:hover, .copy-btn:hover { color: var(--accent-ink); background: var(--accent-soft); }
 
-        .page-heading { padding-block: 34px 27px; }
+        .page-heading {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            min-height: 238px;
+            margin-block: 26px 32px;
+            padding: 42px clamp(25px, 5vw, 66px);
+            overflow: hidden;
+            border: 1px solid #ebd8ca;
+            border-radius: 26px;
+            background: linear-gradient(112deg, #faede3 22%, #f5e2d1 100%);
+            color: #39241f;
+        }
+        [data-theme="dark"] .page-heading {
+            border-color: #543b31;
+            background: linear-gradient(112deg, #30221d 22%, #492d24 100%);
+            color: #ffede1;
+        }
+        .hero-art {
+            position: absolute;
+            z-index: -1;
+            inset: 0 0 0 51%;
+            display: grid;
+            place-items: center;
+            color: #9f492e;
+            background-image: radial-gradient(currentColor 1px, transparent 1px);
+            background-size: 17px 17px;
+            -webkit-mask-image: linear-gradient(90deg, transparent, black 27%);
+            mask-image: linear-gradient(90deg, transparent, black 27%);
+        }
+        [data-theme="dark"] .hero-art { color: #a05e47; }
+        .hero-tiles {
+            display: grid;
+            grid-template-columns: repeat(2, 72px);
+            gap: 13px;
+            padding: 17px;
+            border: 1px solid currentColor;
+            border-radius: 28px;
+            background: #f9ede4;
+            box-shadow: 0 16px 38px #44231520;
+            transform: rotate(-12deg);
+        }
+        [data-theme="dark"] .hero-tiles { background: #392820; }
+        .hero-tiles img { display: block; width: 72px; height: 72px; border-radius: 17px; }
         .page-heading h1 {
             margin: 0;
-            font-size: clamp(2.15rem, 5vw, 3.4rem);
+            font-size: clamp(2.35rem, 5.3vw, 4.5rem);
             font-weight: 780;
             line-height: 1.15;
             letter-spacing: -.06em;
         }
-        .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: .95rem; }
+        .page-heading p { margin: 13px 0 0; font-size: clamp(.95rem, 2vw, 1.08rem); word-break: keep-all; }
 
         .directory {
             display: grid;
-            grid-template-columns: 180px minmax(0, 1fr);
+            grid-template-columns: 196px minmax(0, 1fr);
             align-items: start;
-            gap: 28px;
-            border-top: 1px solid var(--line);
-            padding-top: 20px;
+            gap: clamp(22px, 3vw, 40px);
         }
 
-        .filters { display: grid; gap: 21px; }
+        .filters { display: grid; gap: 24px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
         .filters fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
         .filters legend { padding: 0; margin: 0 0 7px; color: var(--muted); font-size: .76rem; font-weight: 750; }
         .tab-group, .platform-group { display: grid; gap: 3px; }
@@ -136,18 +178,18 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 9px 16px;
-            margin-bottom: 12px;
+            gap: 12px 16px;
+            margin-bottom: 16px;
         }
-        .list-heading h2 { margin: 0; font-size: 1.15rem; font-weight: 760; letter-spacing: -.025em; }
+        .list-heading h2 { margin: 0; font-size: 1.5rem; font-weight: 780; letter-spacing: -.04em; }
         .results { margin: 1px 0 0; color: var(--muted); font-size: .77rem; font-variant-numeric: tabular-nums; }
-        .search-wrap { position: relative; display: flex; align-items: center; width: min(100%, 320px); }
+        .search-wrap { position: relative; display: flex; align-items: center; width: min(100%, 290px); }
         .search-input {
             width: 100%;
             min-height: 42px;
             padding: 8px 41px 8px 37px;
             border: 1px solid var(--line);
-            border-radius: 8px;
+            border-radius: 12px;
             background: var(--panel);
             color: var(--ink);
             font-size: .9rem;
@@ -156,7 +198,7 @@
         .search-icon { position: absolute; left: 12px; width: 16px; color: var(--muted); pointer-events: none; }
         .search-shortcut {
             position: absolute;
-            right: 10px;
+            right: 26px;
             padding-inline: 6px;
             border: 1px solid var(--line);
             border-radius: 4px;
@@ -166,30 +208,35 @@
             pointer-events: none;
         }
 
-        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
         .card {
             position: relative;
             display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-rows: auto 1fr;
             align-items: start;
-            gap: 11px;
-            min-height: 102px;
-            padding: 13px;
+            gap: 14px;
+            min-height: 202px;
+            padding: 18px;
             background: var(--panel);
             border: 1px solid var(--line);
-            border-radius: 10px;
-            transition: border-color .15s ease, background-color .15s ease;
+            border-radius: 18px;
+            box-shadow: 0 2px 3px #281b1008;
+            transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
         }
-        .card:hover, .card:focus-within { border-color: var(--accent); }
+        .card:hover, .card:focus-within { border-color: var(--accent); box-shadow: 0 8px 22px #281b1014; }
+        @media (hover: hover) { .card:hover { transform: translateY(-2px); } }
+        .card-content { grid-column: 1 / -1; align-self: stretch; display: flex; flex-direction: column; align-items: start; }
         .app-icon {
             display: grid;
             place-items: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 9px;
+            width: 52px;
+            height: 52px;
+            overflow: hidden;
+            border-radius: 13px;
             background: var(--soft);
             color: var(--ink);
-            font-size: 1rem;
+            font-size: 1.2rem;
             font-weight: 770;
             line-height: 1;
         }
@@ -199,19 +246,22 @@
         [data-theme="dark"] .app-icon[data-category="photo"] { color: #9fddca; background: #24403a; }
         [data-theme="dark"] .app-icon[data-category="game"] { color: #ffbf91; background: #3b3028; }
 
+        .app-icon > * { grid-area: 1 / 1; }
+        .app-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
         .title-area { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
-        .card-title { margin: 0; font-size: .99rem; line-height: 1.3; font-weight: 750; letter-spacing: -.02em; overflow-wrap: anywhere; }
-        .card-link::after { position: absolute; inset: 0; border-radius: 10px; content: ""; }
+        .card-title { margin: 0; font-size: 1.07rem; line-height: 1.35; font-weight: 750; letter-spacing: -.02em; overflow-wrap: anywhere; }
+        .card-link::after { position: absolute; inset: 0; border-radius: 18px; content: ""; }
         .card-link:focus-visible { outline: none; }
         .card-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
         .card-link:hover { color: var(--accent-ink); }
-        .card-desc { margin: 4px 0; color: var(--muted); font-size: .83rem; word-break: keep-all; overflow-wrap: anywhere; }
+        .card-desc { margin: 5px 0 12px; color: var(--muted); font-size: .87rem; word-break: keep-all; overflow-wrap: anywhere; }
         .badge { padding: 1px 5px; border-radius: 4px; background: var(--soft); color: var(--muted); font-size: .62rem; font-weight: 750; }
         .badge-new { background: var(--accent-soft); color: var(--accent-ink); }
 
-        .source-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: .73rem; }
+        .source-tag { margin-top: auto; display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: .73rem; }
         .source-tag svg { width: 12px; height: 12px; }
-        .copy-btn { position: relative; width: 32px; height: 32px; }
+        .copy-btn { position: relative; z-index: 1; grid-column: 2; grid-row: 1; width: 34px; height: 34px; border-color: var(--line); border-radius: 10px; }
 
         .empty { padding: 35px 16px; text-align: center; border: 1px dashed var(--line); border-radius: 10px; background: var(--panel); }
         .empty h3 { margin: 0; font-size: 1rem; }
@@ -249,10 +299,13 @@
         }
         .toast.show { opacity: 1; }
 
+        @media (max-width: 1120px) {
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-width: 870px) {
             .shell { width: calc(100% - 40px); }
             .directory { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-            .filters { gap: 9px; }
+            .filters { gap: 11px; padding: 12px; }
             .tab-group, .platform-group { display: flex; flex-wrap: wrap; gap: 5px; }
             .tab-btn, .plat-btn { background: var(--panel); border-color: var(--line); }
             .tab-btn.active, .plat-btn.active { border-color: transparent; }
@@ -260,12 +313,13 @@
         @media (max-width: 560px) {
             .shell { width: calc(100% - 32px); }
             .topbar { min-height: 54px; }
-            .page-heading { padding-block: 25px 20px; }
-            .directory { padding-top: 13px; }
+            .page-heading { min-height: 174px; margin-block: 16px 20px; padding-block: 25px; border-radius: 20px; }
+            .hero-art { display: none; }
             .list-heading { align-items: stretch; flex-direction: column; }
             .search-wrap { width: 100%; }
             .search-shortcut { display: none; }
             .grid { grid-template-columns: 1fr; }
+            .card { min-height: 175px; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition: none !important; }
@@ -289,8 +343,18 @@
     <div class="shell">
         <main>
             <div class="page-heading">
-                <h1>내가 만든 앱</h1>
-                <p>학습, 게임, 사진 편집과 일상 도구를 한곳에서.</p>
+                <div>
+                    <h1>내가 만든 앱</h1>
+                    <p>학습, 게임, 사진 편집과 일상 도구를 한곳에서.</p>
+                </div>
+                <div class="hero-art" aria-hidden="true">
+                    <div class="hero-tiles">
+                        <img src="assets/app-icons/ai-agora.webp" alt="" width="72" height="72">
+                        <img src="assets/app-icons/english.webp" alt="" width="72" height="72">
+                        <img src="assets/app-icons/yellownote.webp" alt="" width="72" height="72">
+                        <img src="assets/app-icons/numberpang.webp" alt="" width="72" height="72">
+                    </div>
+                </div>
             </div>
 
             <div class="directory">
@@ -356,6 +420,7 @@
         const APPS = [
             {
                 id: "ai-agora",
+                icon: "assets/app-icons/ai-agora.webp",
                 title: "AI Agora · AI 아고라",
                 desc: "사람과 AI 비서가 개인·공동 공간에서 의제를 논의하고 협업하는 앱",
                 url: "https://hgh-dev.github.io/ai-agora/",
@@ -367,6 +432,7 @@
             },
             {
                 id: "hanja",
+                icon: "assets/app-icons/hanja.webp",
                 title: "설아의 한자 공부",
                 desc: "한자를 익히고 복습할 수 있는 학습 앱",
                 url: "https://hgh-dev.github.io/hanja/",
@@ -378,6 +444,7 @@
             },
             {
                 id: "english",
+                icon: "assets/app-icons/english.webp",
                 title: "설아의 영어 정원",
                 desc: "Little by Little, 매일 조금씩 익히는 영어 학습 앱",
                 url: "https://hgh-dev.github.io/english/",
@@ -389,6 +456,7 @@
             },
             {
                 id: "makeimg",
+                icon: "assets/app-icons/makeimg.webp",
                 title: "Prompt Studio",
                 desc: "이미지 생성에 쓸 프롬프트를 만드는 도구",
                 url: "https://hgh-dev.github.io/makeimg/",
@@ -400,6 +468,7 @@
             },
             {
                 id: "numberpang",
+                icon: "assets/app-icons/numberpang.webp",
                 title: "넘버팡",
                 desc: "두 숫자를 이어 팡! 쉽고 재미있는 어린이 덧셈·뺄셈 수학 연산 퍼즐",
                 url: "https://hgh-dev.github.io/numberpang/",
@@ -411,6 +480,7 @@
             },
             {
                 id: "ffield",
+                icon: "assets/app-icons/ffield.webp",
                 title: "F-Field",
                 desc: "야외 출장 촬영 및 고객 갤러리 관리 클라우드 플랫폼",
                 url: "https://f-field.app",
@@ -422,6 +492,7 @@
             },
             {
                 id: "ffield-test",
+                icon: "assets/app-icons/ffield.webp",
                 title: "F-field (테스트)",
                 desc: "F-Field 신기능 테스트 및 개발 검증용 시놀로지 환경",
                 url: "https://hussell.synology.me/dev/F-field",
@@ -521,6 +592,7 @@
             },
             {
                 id: "yellownote",
+                icon: "assets/app-icons/yellownote.webp",
                 title: "Yellow Note",
                 desc: "포스트잇처럼 가볍고 직관적인 웹 메모장",
                 url: "https://hgh-dev.github.io/yellownote/",
@@ -543,6 +615,7 @@
             },
             {
                 id: "linkpocket",
+                icon: "assets/app-icons/linkpocket.webp",
                 title: "LinkPocket",
                 desc: "유용한 웹 링크와 레퍼런스를 깔끔하게 보관하는 북마크",
                 url: "https://hgh-dev.github.io/linkpocket/",
@@ -554,6 +627,7 @@
             },
             {
                 id: "reminder",
+                icon: "assets/app-icons/reminder.webp",
                 title: "Reminder",
                 desc: "일정과 주요 업무를 놓치지 않게 도와주는 심플 할 일 관리",
                 url: "https://hgh-dev.github.io/reminder/",
@@ -565,6 +639,7 @@
             },
             {
                 id: "filemover",
+                icon: "assets/app-icons/filemover.webp",
                 title: "File Mover",
                 desc: "웹에서 파일을 손쉽게 정리하고 이동시키는 유틸리티",
                 url: "https://hgh-dev.github.io/filemover/",
@@ -576,6 +651,7 @@
             },
             {
                 id: "e2c",
+                icon: "assets/app-icons/e2c.webp",
                 title: "E2C",
                 desc: "데이터 서식 및 텍스트 포맷을 빠르게 상호 변환하는 컨버터",
                 url: "https://hgh-dev.github.io/E2C/",
@@ -627,7 +703,10 @@
             emptyState.hidden = filtered.length > 0;
             appGrid.innerHTML = filtered.map(app => `
                 <article class="card">
-                    <span class="app-icon" data-category="${app.category}" aria-hidden="true">${appIcons[app.id]}</span>
+                    <span class="app-icon" data-category="${app.category}" aria-hidden="true">
+                        <span>${appIcons[app.id]}</span>
+                        ${app.icon ? `<img src="${app.icon}" alt="" width="52" height="52" decoding="async">` : ""}
+                    </span>
                     <div class="card-content">
                         <div class="title-area">
                             <h3 class="card-title">
@@ -651,6 +730,19 @@
                     </button>
                 </article>
             `).join("");
+
+            for (const image of appGrid.querySelectorAll(".app-icon img")) {
+                const fallback = image.previousElementSibling;
+                image.addEventListener("error", () => {
+                    image.remove();
+                    fallback.hidden = false;
+                }, { once: true });
+                image.addEventListener("load", () => { fallback.hidden = true; }, { once: true });
+                if (image.complete) {
+                    if (image.naturalWidth) fallback.hidden = true;
+                    else image.remove();
+                }
+            }
         }
 
         function selectFilter(group, selected) {
