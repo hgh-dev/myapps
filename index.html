@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Apps</title>
+    <meta name="description" content="개인 웹 애플리케이션 및 도구 모음">
+
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+    <script>
+        {
+            let theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            try {
+                const savedTheme = localStorage.getItem("theme_pref");
+                if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+            } catch {
+                // 저장소에 접근할 수 없으면 시스템 테마를 사용합니다.
+            }
+            document.documentElement.dataset.theme = theme;
+        }
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+            --page: #f7f8fa;
+            --panel: #fff;
+            --ink: #172236;
+            --muted: #56637a;
+            --line: #dce2eb;
+            --soft: #edf1f6;
+            --accent: #244ebe;
+            --accent-soft: #e6eeff;
+            --accent-ink: #2148ae;
+            font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --page: #11151c;
+            --panel: #171d27;
+            --ink: #edf1f9;
+            --muted: #aab7cb;
+            --line: #2c3748;
+            --soft: #222c3b;
+            --accent: #91afff;
+            --accent-soft: #253858;
+            --accent-ink: #bdcfff;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+        a { color: inherit; text-decoration: none; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+        .shell { width: min(1100px, 100% - 64px); margin-inline: auto; }
+        .masthead { background: var(--panel); border-bottom: 1px solid var(--line); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; min-height: 62px; }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: .9rem; font-weight: 750; }
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background: #244ebe;
+            color: #fff;
+            font-size: .72rem;
+            letter-spacing: -.025em;
+        }
+
+        .theme-btn, .copy-btn {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            color: var(--muted);
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+        }
+        .theme-btn { border-color: var(--line); }
+        .theme-btn:hover, .copy-btn:hover { color: var(--accent-ink); background: var(--accent-soft); }
+
+        .page-heading { padding-block: 34px 27px; }
+        .page-heading h1 {
+            margin: 0;
+            font-size: clamp(2.15rem, 5vw, 3.4rem);
+            font-weight: 780;
+            line-height: 1.15;
+            letter-spacing: -.06em;
+        }
+        .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: .95rem; }
+
+        .directory {
+            display: grid;
+            grid-template-columns: 180px minmax(0, 1fr);
+            align-items: start;
+            gap: 28px;
+            border-top: 1px solid var(--line);
+            padding-top: 20px;
+        }
+
+        .filters { display: grid; gap: 21px; }
+        .filters fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+        .filters legend { padding: 0; margin: 0 0 7px; color: var(--muted); font-size: .76rem; font-weight: 750; }
+        .tab-group, .platform-group { display: grid; gap: 3px; }
+
+        .tab-btn, .plat-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 9px;
+            min-height: 37px;
+            padding: 5px 10px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            text-align: left;
+            font-size: .88rem;
+            font-weight: 620;
+        }
+
+        .tab-btn:hover, .plat-btn:hover { background: var(--soft); color: var(--ink); }
+        .tab-btn.active, .plat-btn.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 730; }
+        .count { font-size: .73rem; font-variant-numeric: tabular-nums; }
+
+        .list-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px 16px;
+            margin-bottom: 12px;
+        }
+        .list-heading h2 { margin: 0; font-size: 1.15rem; font-weight: 760; letter-spacing: -.025em; }
+        .results { margin: 1px 0 0; color: var(--muted); font-size: .77rem; font-variant-numeric: tabular-nums; }
+        .search-wrap { position: relative; display: flex; align-items: center; width: min(100%, 320px); }
+        .search-input {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 41px 8px 37px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--ink);
+            font-size: .9rem;
+        }
+        .search-input::placeholder { color: var(--muted); }
+        .search-icon { position: absolute; left: 12px; width: 16px; color: var(--muted); pointer-events: none; }
+        .search-shortcut {
+            position: absolute;
+            right: 10px;
+            padding-inline: 6px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--page);
+            color: var(--muted);
+            font-size: .75rem;
+            pointer-events: none;
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .card {
+            position: relative;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 11px;
+            min-height: 102px;
+            padding: 13px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            transition: border-color .15s ease, background-color .15s ease;
+        }
+        .card:hover, .card:focus-within { border-color: var(--accent); }
+        .app-icon {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 9px;
+            background: var(--soft);
+            color: var(--ink);
+            font-size: 1rem;
+            font-weight: 770;
+            line-height: 1;
+        }
+        .app-icon[data-category="study"] { color: var(--accent-ink); background: var(--accent-soft); }
+        .app-icon[data-category="photo"] { color: #176154; background: #e3f1ed; }
+        .app-icon[data-category="game"] { color: #8d4b22; background: #faeee4; }
+        [data-theme="dark"] .app-icon[data-category="photo"] { color: #9fddca; background: #24403a; }
+        [data-theme="dark"] .app-icon[data-category="game"] { color: #ffbf91; background: #3b3028; }
+
+        .title-area { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+        .card-title { margin: 0; font-size: .99rem; line-height: 1.3; font-weight: 750; letter-spacing: -.02em; overflow-wrap: anywhere; }
+        .card-link::after { position: absolute; inset: 0; border-radius: 10px; content: ""; }
+        .card-link:focus-visible { outline: none; }
+        .card-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .card-link:hover { color: var(--accent-ink); }
+        .card-desc { margin: 4px 0; color: var(--muted); font-size: .83rem; word-break: keep-all; overflow-wrap: anywhere; }
+        .badge { padding: 1px 5px; border-radius: 4px; background: var(--soft); color: var(--muted); font-size: .62rem; font-weight: 750; }
+        .badge-new { background: var(--accent-soft); color: var(--accent-ink); }
+
+        .source-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: .73rem; }
+        .source-tag svg { width: 12px; height: 12px; }
+        .copy-btn { position: relative; width: 32px; height: 32px; }
+
+        .empty { padding: 35px 16px; text-align: center; border: 1px dashed var(--line); border-radius: 10px; background: var(--panel); }
+        .empty h3 { margin: 0; font-size: 1rem; }
+        .empty p { margin: 5px 0 12px; color: var(--muted); font-size: .88rem; }
+        .reset-btn { display: inline-flex; background: var(--accent-soft); color: var(--accent-ink); }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            margin-top: 28px;
+            padding-block: 16px 24px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .8rem;
+        }
+        footer nav { display: flex; gap: 14px; }
+        footer a:hover { color: var(--accent-ink); text-decoration: underline; }
+
+        .toast {
+            position: fixed;
+            z-index: 2;
+            right: 16px;
+            bottom: 16px;
+            max-width: calc(100% - 32px);
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: var(--ink);
+            color: var(--panel);
+            font-size: .88rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s ease;
+        }
+        .toast.show { opacity: 1; }
+
+        @media (max-width: 870px) {
+            .shell { width: calc(100% - 40px); }
+            .directory { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            .filters { gap: 9px; }
+            .tab-group, .platform-group { display: flex; flex-wrap: wrap; gap: 5px; }
+            .tab-btn, .plat-btn { background: var(--panel); border-color: var(--line); }
+            .tab-btn.active, .plat-btn.active { border-color: transparent; }
+        }
+        @media (max-width: 560px) {
+            .shell { width: calc(100% - 32px); }
+            .topbar { min-height: 54px; }
+            .page-heading { padding-block: 25px 20px; }
+            .directory { padding-top: 13px; }
+            .list-heading { align-items: stretch; flex-direction: column; }
+            .search-wrap { width: 100%; }
+            .search-shortcut { display: none; }
+            .grid { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="masthead">
+        <div class="topbar shell">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">HG</span>
+                Web Apps
+            </div>
+            <button type="button" id="themeBtn" class="theme-btn" aria-label="테마 전환" title="테마 전환">
+                <svg id="themeIcon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="shell">
+        <main>
+            <div class="page-heading">
+                <h1>내가 만든 앱</h1>
+                <p>학습, 게임, 사진 편집과 일상 도구를 한곳에서.</p>
+            </div>
+
+            <div class="directory">
+                <aside class="filters" aria-label="앱 목록 필터">
+                    <fieldset>
+                        <legend>카테고리</legend>
+                        <div class="tab-group" id="categoryTabs">
+                            <button type="button" class="tab-btn active" data-category="all" aria-pressed="true">전체 <span class="count"></span></button>
+                            <button type="button" class="tab-btn" data-category="study" aria-pressed="false">학습 <span class="count"></span></button>
+                            <button type="button" class="tab-btn" data-category="game" aria-pressed="false">게임 &amp; 키즈 <span class="count"></span></button>
+                            <button type="button" class="tab-btn" data-category="photo" aria-pressed="false">사진 &amp; 미디어 <span class="count"></span></button>
+                            <button type="button" class="tab-btn" data-category="tool" aria-pressed="false">도구 &amp; 생산성 <span class="count"></span></button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>호스트</legend>
+                        <div class="platform-group" id="platformFilter">
+                            <button type="button" class="plat-btn active" data-platform="all" aria-pressed="true">모든 호스트</button>
+                            <button type="button" class="plat-btn" data-platform="github" aria-pressed="false">GitHub</button>
+                            <button type="button" class="plat-btn" data-platform="synology" aria-pressed="false">Synology</button>
+                        </div>
+                    </fieldset>
+                </aside>
+
+                <section aria-labelledby="appsTitle">
+                    <div class="list-heading">
+                        <div>
+                            <h2 id="appsTitle">앱 목록</h2>
+                            <p class="results" id="resultCount" role="status"></p>
+                        </div>
+                        <div class="search-wrap" role="search">
+                            <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <circle cx="11" cy="11" r="7.5"/>
+                                <path d="m17 17 4 4"/>
+                            </svg>
+                            <input type="search" id="searchInput" class="search-input" aria-label="앱 검색" placeholder="이름, 기능, 주소로 검색" autocomplete="off" spellcheck="false">
+                            <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+                        </div>
+                    </div>
+                    <div class="grid" id="appGrid"></div>
+                    <div class="empty" id="emptyState" hidden>
+                        <h3>검색 결과가 없습니다</h3>
+                        <p>검색어를 바꾸거나 필터를 초기화해보세요.</p>
+                        <button type="button" class="tab-btn reset-btn" id="resetFilters">검색 및 필터 초기화</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <span>© 2026 HG</span>
+            <nav aria-label="외부 링크">
+                <a href="https://github.com/hgh-dev" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://hussell.synology.me" target="_blank" rel="noopener">Synology</a>
+            </nav>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+        const APPS = [
+            {
+                id: "ai-agora",
+                title: "AI Agora · AI 아고라",
+                desc: "사람과 AI 비서가 개인·공동 공간에서 의제를 논의하고 협업하는 앱",
+                url: "https://hgh-dev.github.io/ai-agora/",
+                category: "tool",
+                platform: "github",
+                source: "github.io",
+                badge: "NEW",
+                keywords: "ai agora 아고라 인공지능 비서 에이전트 토론 의견 의제 협업"
+            },
+            {
+                id: "hanja",
+                title: "설아의 한자 공부",
+                desc: "한자를 익히고 복습할 수 있는 학습 앱",
+                url: "https://hgh-dev.github.io/hanja/",
+                category: "study",
+                platform: "github",
+                source: "github.io",
+                badge: "NEW",
+                keywords: "한자 한문 학습 공부 hanja"
+            },
+            {
+                id: "english",
+                title: "설아의 영어 정원",
+                desc: "Little by Little, 매일 조금씩 익히는 영어 학습 앱",
+                url: "https://hgh-dev.github.io/english/",
+                category: "study",
+                platform: "github",
+                source: "github.io",
+                badge: "NEW",
+                keywords: "영어 영단어 학습 공부 english"
+            },
+            {
+                id: "makeimg",
+                title: "Prompt Studio",
+                desc: "이미지 생성에 쓸 프롬프트를 만드는 도구",
+                url: "https://hgh-dev.github.io/makeimg/",
+                category: "photo",
+                platform: "github",
+                source: "github.io",
+                badge: "NEW",
+                keywords: "이미지 만들기 이미지 생성 사진 제작 프롬프트 prompt studio makeimg"
+            },
+            {
+                id: "numberpang",
+                title: "넘버팡",
+                desc: "두 숫자를 이어 팡! 쉽고 재미있는 어린이 덧셈·뺄셈 수학 연산 퍼즐",
+                url: "https://hgh-dev.github.io/numberpang/",
+                category: "game",
+                platform: "github",
+                source: "github.io",
+                badge: "NEW",
+                keywords: "넘버팡 numberpang 숫자 수학 계산 더하기 빼기 퍼즐 게임 키즈"
+            },
+            {
+                id: "ffield",
+                title: "F-Field",
+                desc: "야외 출장 촬영 및 고객 갤러리 관리 클라우드 플랫폼",
+                url: "https://f-field.app",
+                category: "photo",
+                platform: "github",
+                source: "f-field.app",
+                badge: "",
+                keywords: "f-field field 에프필드 사진 촬영 갤러리 앨범 스튜디오"
+            },
+            {
+                id: "ffield-test",
+                title: "F-field (테스트)",
+                desc: "F-Field 신기능 테스트 및 개발 검증용 시놀로지 환경",
+                url: "https://hussell.synology.me/dev/F-field",
+                category: "photo",
+                platform: "synology",
+                source: "synology.me",
+                badge: "Dev",
+                keywords: "f-field test 테스트 개발 시놀로지 synology 스테이징"
+            },
+            {
+                id: "instaframe2",
+                title: "인스타그램 프레임 v2",
+                desc: "인스타그램 1:1 및 4:5 맞춤형 흰색 여백 프레임 생성기 (v2)",
+                url: "https://hussell.synology.me/dev/instaframe2/",
+                category: "photo",
+                platform: "synology",
+                source: "synology.me",
+                badge: "v2",
+                keywords: "인스타그램 프레임 메이커 instaframe v2 사진 여백 비율"
+            },
+            {
+                id: "instaframe",
+                title: "인스타그램 프레임",
+                desc: "원본 비율을 유지하는 사진 흰 여백 프레임 생성 도구",
+                url: "https://hgh-dev.github.io/instaframe/",
+                category: "photo",
+                platform: "github",
+                source: "github.io",
+                badge: "",
+                keywords: "인스타그램 프레임 메이커 instaframe 사진 여백 액자"
+            },
+            {
+                id: "lightroom-fake",
+                title: "Lightroom-Fake",
+                desc: "웹 브라우저에서 톤과 노출을 빠르게 조절하는 라이트룸 스타일 필터",
+                url: "https://hgh-dev.github.io/Lightroom-Fake/",
+                category: "photo",
+                platform: "github",
+                source: "github.io",
+                badge: "",
+                keywords: "lightroom 라이트룸 페이크 fake 사진 보정 필터 노출 색감"
+            },
+            {
+                id: "sendphoto",
+                title: "출장사진 메일보내기",
+                desc: "촬영 완료된 출장 사진을 선별하여 고객 메일로 자동 압축 발송",
+                url: "https://hussell.synology.me/dev/sendphoto/index.php",
+                category: "photo",
+                platform: "synology",
+                source: "synology.me",
+                badge: "",
+                keywords: "출장사진 메일보내기 sendphoto 메일 발송 사진 전송 고객"
+            },
+            {
+                id: "findprincess",
+                title: "공주님을 찾아라!",
+                desc: "화면 속에 숨은 귀여운 공주님 캐릭터를 찾아내는 터치 미니게임",
+                url: "https://hussell.synology.me/dev/findprincess",
+                category: "game",
+                platform: "synology",
+                source: "synology.me",
+                badge: "",
+                keywords: "공주님을 찾아라 findprincess 공주 숨은그림찾기 키즈 게임"
+            },
+            {
+                id: "kidspic",
+                title: "KidsPic",
+                desc: "아이들을 위한 간편하고 직관적인 사진 뷰어 및 스케치 앨범",
+                url: "https://hussell.synology.me/dev/kidspic/",
+                category: "game",
+                platform: "synology",
+                source: "synology.me",
+                badge: "",
+                keywords: "kidspic 키즈픽 어린이 사진 그림 앨범 아이들"
+            },
+            {
+                id: "gameboy",
+                title: "GameBoy",
+                desc: "8비트 고전 콘솔 감성을 브라우저에서 즐기는 레트로 플레이어",
+                url: "https://hussell.synology.me/dev/gameboy",
+                category: "game",
+                platform: "synology",
+                source: "synology.me",
+                badge: "",
+                keywords: "gameboy 게임보이 고전 레트로 닌텐도 8비트 에뮬"
+            },
+            {
+                id: "newsfactory",
+                title: "뉴스 요약",
+                desc: "당일 주요 뉴스 헤드라인과 핵심 이슈를 간추려주는 요약 큐레이션",
+                url: "https://hussell.synology.me/dev/newsfactory/",
+                category: "tool",
+                platform: "synology",
+                source: "synology.me",
+                badge: "",
+                keywords: "뉴스 요약 newsfactory 뉴스 브리핑 신문 헤드라인 정보"
+            },
+            {
+                id: "yellownote",
+                title: "Yellow Note",
+                desc: "포스트잇처럼 가볍고 직관적인 웹 메모장",
+                url: "https://hgh-dev.github.io/yellownote/",
+                category: "tool",
+                platform: "github",
+                source: "github.io",
+                badge: "",
+                keywords: "yellow note 옐로우노트 메모장 포스트잇 노란노트 메모"
+            },
+            {
+                id: "sdiary",
+                title: "Secret Diary",
+                desc: "비밀번호로 보호되는 안전한 개인 일기장",
+                url: "https://hussell.synology.me/dev/sdiary",
+                category: "tool",
+                platform: "synology",
+                source: "synology.me",
+                badge: "Secret",
+                keywords: "sdiary secret diary 시크릿다이어리 비밀일기 다이어리 기록"
+            },
+            {
+                id: "linkpocket",
+                title: "LinkPocket",
+                desc: "유용한 웹 링크와 레퍼런스를 깔끔하게 보관하는 북마크",
+                url: "https://hgh-dev.github.io/linkpocket/",
+                category: "tool",
+                platform: "github",
+                source: "github.io",
+                badge: "",
+                keywords: "linkpocket 링크포켓 북마크 즐겨찾기 링크 모음"
+            },
+            {
+                id: "reminder",
+                title: "Reminder",
+                desc: "일정과 주요 업무를 놓치지 않게 도와주는 심플 할 일 관리",
+                url: "https://hgh-dev.github.io/reminder/",
+                category: "tool",
+                platform: "github",
+                source: "github.io",
+                badge: "",
+                keywords: "reminder 리마인더 할일 todo 일정 관리 알림"
+            },
+            {
+                id: "filemover",
+                title: "File Mover",
+                desc: "웹에서 파일을 손쉽게 정리하고 이동시키는 유틸리티",
+                url: "https://hgh-dev.github.io/filemover/",
+                category: "tool",
+                platform: "github",
+                source: "github.io",
+                badge: "",
+                keywords: "filemover 파일무버 파일 이동 정리 관리 툴"
+            },
+            {
+                id: "e2c",
+                title: "E2C",
+                desc: "데이터 서식 및 텍스트 포맷을 빠르게 상호 변환하는 컨버터",
+                url: "https://hgh-dev.github.io/E2C/",
+                category: "tool",
+                platform: "github",
+                source: "github.io",
+                badge: "",
+                keywords: "e2c 변환 컨버터 텍스트 포맷 데이터 도구"
+            }
+        ];
+
+        const appIcons = {
+            "ai-agora": "AI", hanja: "漢", english: "Aa", makeimg: "✦", numberpang: "＋",
+            ffield: "F", "ffield-test": "F", instaframe2: "▣", instaframe: "□",
+            "lightroom-fake": "Lr", sendphoto: "↗", findprincess: "♕", kidspic: "K",
+            gameboy: "G", newsfactory: "≡", yellownote: "Y", sdiary: "S",
+            linkpocket: "↪", reminder: "✓", filemover: "⇄", e2c: "E"
+        };
+
+        const appGrid = document.getElementById("appGrid");
+        const emptyState = document.getElementById("emptyState");
+        const resultCount = document.getElementById("resultCount");
+        const searchInput = document.getElementById("searchInput");
+        const categoryTabs = document.getElementById("categoryTabs");
+        const platformFilter = document.getElementById("platformFilter");
+        const toast = document.getElementById("toast");
+        let toastTimer;
+        let activeCategory = "all";
+        let activePlatform = "all";
+
+        for (const tab of categoryTabs.querySelectorAll("button")) {
+            const category = tab.dataset.category;
+            tab.querySelector(".count").textContent = category === "all"
+                ? APPS.length
+                : APPS.filter(app => app.category === category).length;
+        }
+
+        function render() {
+            const query = searchInput.value.trim().toLowerCase();
+            const filtered = APPS.filter(app => {
+                const categoryMatches = activeCategory === "all" || app.category === activeCategory;
+                const platformMatches = activePlatform === "all" || app.platform === activePlatform;
+                const queryMatches = [app.title, app.desc, app.url, app.keywords]
+                    .some(value => value.toLowerCase().includes(query));
+                return categoryMatches && platformMatches && queryMatches;
+            });
+
+            resultCount.textContent = `${filtered.length}개 앱`;
+            emptyState.hidden = filtered.length > 0;
+            appGrid.innerHTML = filtered.map(app => `
+                <article class="card">
+                    <span class="app-icon" data-category="${app.category}" aria-hidden="true">${appIcons[app.id]}</span>
+                    <div class="card-content">
+                        <div class="title-area">
+                            <h3 class="card-title">
+                                <a class="card-link" href="${app.url}" target="_blank" rel="noopener noreferrer">${app.title}</a>
+                            </h3>
+                            ${app.badge ? `<span class="badge ${app.badge === "NEW" ? "badge-new" : ""}">${app.badge}</span>` : ""}
+                        </div>
+                        <p class="card-desc">${app.desc}</p>
+                        <span class="source-tag">
+                            ${app.source}
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 17 17 7m-10 0h10v10"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <button type="button" class="copy-btn" aria-label="${app.title} 링크 복사" title="링크 복사">
+                        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                    </button>
+                </article>
+            `).join("");
+        }
+
+        function selectFilter(group, selected) {
+            for (const button of group.querySelectorAll("button")) {
+                button.classList.toggle("active", button === selected);
+                button.setAttribute("aria-pressed", button === selected);
+            }
+        }
+
+        categoryTabs.addEventListener("click", event => {
+            const button = event.target.closest("button");
+            if (!button) return;
+            activeCategory = button.dataset.category;
+            selectFilter(categoryTabs, button);
+            render();
+        });
+
+        platformFilter.addEventListener("click", event => {
+            const button = event.target.closest("button");
+            if (!button) return;
+            activePlatform = button.dataset.platform;
+            selectFilter(platformFilter, button);
+            render();
+        });
+
+        document.getElementById("resetFilters").addEventListener("click", () => {
+            searchInput.value = "";
+            activeCategory = "all";
+            activePlatform = "all";
+            selectFilter(categoryTabs, categoryTabs.querySelector('[data-category="all"]'));
+            selectFilter(platformFilter, platformFilter.querySelector('[data-platform="all"]'));
+            render();
+            searchInput.focus();
+        });
+
+        searchInput.addEventListener("input", render);
+        window.addEventListener("keydown", event => {
+            if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.key === "/" && document.activeElement !== searchInput) {
+                event.preventDefault();
+                searchInput.focus();
+            } else if (event.key === "Escape" && document.activeElement === searchInput) {
+                searchInput.value = "";
+                searchInput.blur();
+                render();
+            }
+        });
+
+        function copyWithSelection(url, button) {
+            const input = document.createElement("textarea");
+            input.value = url;
+            input.readOnly = true;
+            input.style.cssText = "position:fixed;left:-10000px;top:0";
+            document.body.append(input);
+            input.select();
+            try {
+                return document.execCommand("copy");
+            } catch {
+                return false;
+            } finally {
+                input.remove();
+                button.focus();
+            }
+        }
+
+        appGrid.addEventListener("click", async event => {
+            const button = event.target.closest(".copy-btn");
+            if (!button) return;
+            const url = button.closest(".card").querySelector(".card-link").href;
+            let copied = false;
+            try {
+                await navigator.clipboard.writeText(url);
+                copied = true;
+            } catch {
+                copied = copyWithSelection(url, button);
+            }
+
+            toast.textContent = copied ? "링크를 복사했습니다" : "링크를 복사할 수 없습니다";
+            toast.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+        });
+
+        const themeBtn = document.getElementById("themeBtn");
+        const themeIcon = document.getElementById("themeIcon");
+        const sunIcon = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
+        const moonIcon = '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>';
+
+        function setTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            const isDark = theme === "dark";
+            themeIcon.innerHTML = isDark ? sunIcon : moonIcon;
+            themeBtn.title = isDark ? "라이트 모드로 전환" : "다크 모드로 전환";
+            themeBtn.setAttribute("aria-label", themeBtn.title);
+        }
+
+        setTheme(document.documentElement.dataset.theme);
+        themeBtn.addEventListener("click", () => {
+            const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            setTheme(theme);
+            try {
+                localStorage.setItem("theme_pref", theme);
+            } catch {
+                // 테마는 현재 페이지에서 계속 사용할 수 있습니다.
+            }
+        });
+
+        render();
+    </script>
+</body>
+</html>
